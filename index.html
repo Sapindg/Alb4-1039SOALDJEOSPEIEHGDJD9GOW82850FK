@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Alberto AI - Sistema Beta</title>
+    <style>
+        /* Variáveis de Cores */
+        :root {
+            --cor-principal-branca: #FFFFFF;
+            --cor-principal-cinza: #333333;
+            --cor-principal-azul: #007BFF;
+            --cor-fundo-claro: #F0F2F5;
+            --cor-fundo-escuro: #121212;
+            --cor-card-claro: #FFFFFF;
+            --cor-card-escuro: #1E1E1E;
+            --cor-texto-claro: #000000;
+            --cor-texto-escuro: #FFFFFF;
+            --cor-aviso: #6c757d;
+            --cor-separador: #E0E0E0;
+            --cor-placeholder: #999999;
+            --transicao-padrao: all 0.3s ease-in-out;
+        }
+
+        /* Estilos do Modo Claro (Padrão) */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            background-color: var(--cor-fundo-claro);
+            color: var(--cor-texto-claro);
+            transition: background-color 0.5s, color 0.5s;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent; /* Remove o toque cinza no mobile */
+        }
+
+        /* Estilos do Modo Escuro */
+        body.dark-mode {
+            background-color: var(--cor-fundo-escuro);
+            color: var(--cor-texto-escuro);
+        }
+
+        .dark-mode .container-login, .dark-mode #sidebar {
+            background-color: var(--cor-card-escuro);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+            border: 1px solid #333;
+        }
+
+        .dark-mode input[type="text"], .dark-mode textarea {
+            background-color: #333;
+            color: var(--cor-texto-escuro);
+            border: 1px solid #555;
+        }
+
+        .dark-mode input::placeholder, .dark-mode textarea::placeholder {
+            color: #AAAAAA;
+        }
+
+        .dark-mode .botao-menu, .dark-mode .chat-item {
+            color: var(--cor-texto-escuro);
+        }
+
+        .dark-mode .chat-item:hover {
+            background-color: #333;
+        }
+
+
+        /* Animações Keyframes */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeOut {
+            from { opacity: 1; transform: translateY(0); }
+            to { opacity: 0; transform: translateY(-10px); }
+        }
+
+        @keyframes pulseBlue {
+            0% { box-shadow: 0 0 0 0 rgba(0, 123, 255, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(0, 123, 255, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(0, 123, 255, 0); }
+        }
+
+        /* ----------------------------------------------------------------------------------- */
+        /* Estilos da Tela de Login */
+        .container-login {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            padding: 20px;
+            width: 90%;
+            max-width: 400px;
+            background-color: var(--cor-card-claro);
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            transition: var(--transicao-padrao);
+        }
+
+        #login-title {
+            font-size: 2.5em;
+            font-weight: 700;
+            color: var(--cor-principal-azul);
+            margin-bottom: 30px;
+            opacity: 0; /* Inicialmente invisível */
+            transition: var(--transicao-padrao);
+            letter-spacing: 1px;
+        }
+
+        #nickname-input {
+            width: 100%;
+            padding: 15px;
+            margin: 15px 0;
+            border: 2px solid var(--cor-separador);
+            border-radius: 8px;
+            font-size: 1.1em;
+            text-align: center;
+            opacity: 0; /* Inicialmente invisível */
+            transition: var(--transicao-padrao);
+            box-sizing: border-box;
+        }
+
+        #acessar-button {
+            background-color: var(--cor-principal-azul);
+            color: var(--cor-principal-branca);
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            font-size: 1.2em;
+            font-weight: 600;
+            cursor: pointer;
+            opacity: 0; /* Inicialmente invisível */
+            transition: var(--transicao-padrao);
+            pointer-events: none; /* Desativa cliques antes do fade in */
+            margin-top: 10px;
+        }
+
+        #acessar-button:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+            animation: pulseBlue 1.5s infinite;
+        }
+
+        /* Estilo para o Aviso Beta */
+        #beta-notice {
+            position: fixed;
+            top: 20px;
+            background-color: var(--cor-aviso);
+            color: var(--cor-principal-branca);
+            padding: 10px 20px;
+            border-radius: 5px;
+            font-size: 1em;
+            font-weight: 500;
+            z-index: 1000;
+            opacity: 0; /* Inicialmente invisível */
+            transition: opacity 0.5s ease-in-out, transform 0.5s ease-in-out;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        /* ----------------------------------------------------------------------------------- */
+        /* Estilos da Tela Principal (HUD) */
+        #main-hud {
+            display: none; /* Escondido por padrão */
+            flex-direction: column;
+            width: 100%;
+            max-width: 600px;
+            min-height: 100vh;
+            box-sizing: border-box;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+            position: relative; /* Para o sidebar */
+        }
+
+        /* Header com Botão de Menu */
+        .header-hud {
+            display: flex;
+            justify-content: flex-start;
+            align-items: center;
+            padding: 15px;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+
+        .botao-menu {
+            background: none;
+            border: none;
+            font-size: 2em;
+            color: var(--cor-principal-cinza);
+            cursor: pointer;
+            transition: color 0.3s, transform 0.2s;
+            padding: 5px 10px;
+            border-radius: 5px;
+        }
+
+        .botao-menu:active {
+            transform: scale(0.9);
+        }
+
+        /* Conteúdo Central */
+        .content-center {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            flex-grow: 1;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .titulo-pergunta {
+            font-size: 1.6em;
+            font-weight: 500;
+            color: var(--cor-principal-azul);
+            margin-bottom: 25px;
+            letter-spacing: 0.5px;
+        }
+
+        .input-area {
+            width: 100%;
+            display: flex;
+            padding: 0 10px 20px 10px;
+            box-sizing: border-box;
+        }
+
+        .input-mensagem {
+            flex-grow: 1;
+            padding: 15px;
+            border: 2px solid var(--cor-separador);
+            border-radius: 10px 0 0 10px;
+            font-size: 1em;
+            box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.05);
+            transition: border-color 0.3s, box-shadow 0.3s;
+            resize: none;
+            min-height: 50px;
+            box-sizing: border-box;
+        }
+
+        .input-mensagem:focus {
+            border-color: var(--cor-principal-azul);
+            box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.2);
+            outline: none;
+        }
+
+        .botao-enviar {
+            background-color: var(--cor-principal-azul);
+            color: var(--cor-principal-branca);
+            border: none;
+            padding: 10px 15px;
+            border-radius: 0 10px 10px 0;
+            font-size: 1.5em;
+            cursor: pointer;
+            transition: background-color 0.3s, transform 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .botao-enviar:active {
+            background-color: #0056b3;
+            transform: scale(0.98);
+        }
+
+        /* ----------------------------------------------------------------------------------- */
+        /* Estilos da Sidebar (Menu Lateral) */
+        #sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100vh;
+            width: 80%; /* Mobile friendly */
+            max-width: 300px;
+            background-color: var(--cor-card-claro);
+            box-shadow: 4px 0 15px rgba(0, 0, 0, 0.15);
+            transform: translateX(-100%); /* Inicialmente escondida */
+            transition: transform 0.4s ease-in-out;
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            padding: 20px 0;
+            box-sizing: border-box;
+        }
+
+        #sidebar.open {
+            transform: translateX(0);
+        }
+
+        .sidebar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px 15px 20px;
+            border-bottom: 1px solid var(--cor-separador);
+            margin-bottom: 15px;
+        }
+
+        .sidebar-title {
+            font-size: 1.3em;
+            font-weight: 600;
+            color: var(--cor-principal-azul);
+        }
+
+        .toggle-container {
+            display: flex;
+            align-items: center;
+        }
+
+        .toggle-label {
+            margin-right: 10px;
+            font-size: 0.9em;
+            font-weight: 500;
+        }
+
+        .dark-mode-toggle {
+            position: relative;
+            display: inline-block;
+            width: 45px;
+            height: 25px;
+        }
+
+        .dark-mode-toggle input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: 0.4s;
+            border-radius: 25px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 19px;
+            width: 19px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: 0.4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: var(--cor-principal-azul);
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(20px);
+        }
+
+        .sidebar-content {
+            flex-grow: 1;
+            overflow-y: auto;
+            padding: 0 20px;
+        }
+
+        .new-chat-button {
+            width: 100%;
+            padding: 12px;
+            background-color: var(--cor-principal-azul);
+            color: var(--cor-principal-branca);
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: 600;
+            margin-bottom: 20px;
+            cursor: pointer;
+            transition: background-color 0.3s, transform 0.2s;
+        }
+
+        .new-chat-button:hover {
+            background-color: #0056b3;
+            transform: translateY(-1px);
+        }
+
+        .chat-list-title {
+            font-size: 0.9em;
+            color: var(--cor-placeholder);
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            padding-left: 5px;
+        }
+
+        .chat-item {
+            padding: 10px 5px;
+            margin-bottom: 5px;
+            cursor: pointer;
+            border-radius: 5px;
+            font-size: 0.95em;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            transition: background-color 0.2s;
+            color: var(--cor-texto-claro);
+        }
+
+        .chat-item:hover {
+            background-color: var(--cor-fundo-claro);
+        }
+
+        /* Overlay para fechar sidebar */
+        #sidebar-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.4);
+            z-index: 90;
+            display: none; /* Escondido por padrão */
+        }
+
+        /* ----------------------------------------------------------------------------------- */
+        /* Estilos de Iconografia (Font Awesome - simulado com texto) */
+        .icon-send::after { content: "➤"; }
+        .icon-menu::after { content: "="; }
+    </style>
+</head>
+<body>
+
+    <div id="beta-notice">Esta AI está em fase beta!</div>
+
+    <div id="login-screen" class="container-login">
+        <h1 id="login-title">Alberto AI</h1>
+        <input type="text" id="nickname-input" placeholder="Insira seu Nickname/Code" maxlength="30">
+        <button id="acessar-button">Acessar</button>
+    </div>
+
+    <div id="main-hud">
+        <div class="header-hud">
+            <button id="menu-toggle" class="botao-menu icon-menu"></button>
+        </div>
+
+        <div class="content-center">
+            <div class="titulo-pergunta">Faça uma pergunta para o Alberto!</div>
+            </div>
+
+        <div class="input-area">
+            <textarea id="message-input" class="input-mensagem" placeholder="Digite sua mensagem..." rows="1"></textarea>
+            <button class="botao-enviar icon-send" disabled></button>
+        </div>
+    </div>
+
+    <div id="sidebar">
+        <div class="sidebar-header">
+            <span class="sidebar-title">Menu</span>
+            <div class="toggle-container">
+                <label class="toggle-label">Modo Escuro</label>
+                <label class="dark-mode-toggle">
+                    <input type="checkbox" id="dark-mode-checkbox">
+                    <span class="slider"></span>
+                </label>
+            </div>
+        </div>
+        <div class="sidebar-content">
+            <button class="new-chat-button" id="new-chat-btn">Iniciar Novo Chat</button>
+            <div class="chat-list-title">Conversas Anteriores (<span id="login-id-display">Nenhum Login</span>)</div>
+            <div id="chat-history-list">
+                </div>
+        </div>
+    </div>
+
+    <div id="sidebar-overlay"></div>
+
+    <script>
+        // -----------------------------------------------------------------------------------
+        // Variáveis do DOM
+        const loginTitle = document.getElementById('login-title');
+        const nicknameInput = document.getElementById('nickname-input');
+        const acessarButton = document.getElementById('acessar-button');
+        const loginScreen = document.getElementById('login-screen');
+        const mainHud = document.getElementById('main-hud');
+        const betaNotice = document.getElementById('beta-notice');
+        const menuToggle = document.getElementById('menu-toggle');
+        const sidebar = document.getElementById('sidebar');
+        const sidebarOverlay = document.getElementById('sidebar-overlay');
+        const darkModeCheckbox = document.getElementById('dark-mode-checkbox');
+        const chatHistoryList = document.getElementById('chat-history-list');
+        const loginIdDisplay = document.getElementById('login-id-display');
+        const messageInput = document.getElementById('message-input');
+        const sendButton = document.querySelector('.botao-enviar');
+
+        // Códigos de Acesso
+        const ACCESS_CODES = ['Rmt-22AnJkLL', 'Rat-28kLoPPi'];
+
+        // Chaves do localStorage
+        const STORAGE_PREFIX = 'alberto_ai_';
+        const KEY_FIRST_ACCESS = (loginId) => `${STORAGE_PREFIX}${loginId}_first_access`;
+        const KEY_DARK_MODE = 'alberto_ai_dark_mode';
+        const KEY_CHATS = (loginId) => `${STORAGE_PREFIX}${loginId}_chats`;
+        const KEY_CURRENT_LOGIN = 'alberto_ai_current_login';
+
+        let currentLoginId = localStorage.getItem(KEY_CURRENT_LOGIN) || null;
+
+        // -----------------------------------------------------------------------------------
+        // Lógica de Animação e Acesso
+
+        /**
+         * Inicializa o site: exibe o título e depois o campo de login.
+         */
+        function initializeLoginSequence() {
+            // 1. Fade In do Título "Alberto AI"
+            setTimeout(() => {
+                loginTitle.style.animation = 'fadeIn 1s ease-out forwards';
+            }, 100);
+
+            // 2. Após 2s, Fade In do campo de texto
+            setTimeout(() => {
+                nicknameInput.style.animation = 'fadeIn 0.7s ease-out forwards';
+            }, 2000);
+        }
+
+        /**
+         * Lógica para mostrar/esconder o botão "Acessar"
+         */
+        nicknameInput.addEventListener('input', () => {
+            const isCodeValid = ACCESS_CODES.includes(nicknameInput.value.trim());
+
+            if (isCodeValid && acessarButton.style.opacity === '0') {
+                // Aparece o botão
+                acessarButton.style.animation = 'fadeIn 0.5s ease-out forwards';
+                acessarButton.style.pointerEvents = 'auto';
+            } else if (!isCodeValid && acessarButton.style.opacity === '1') {
+                // Esconde o botão
+                acessarButton.style.animation = 'fadeOut 0.3s ease-in forwards';
+                acessarButton.style.pointerEvents = 'none';
+            }
+
+            // Simplesmente desabilita o botão se não estiver visível (garantia)
+            acessarButton.disabled = !isCodeValid;
+        });
+
+        /**
+         * Lógica de Acesso Principal
+         */
+        acessarButton.addEventListener('click', () => {
+            const enteredCode = nicknameInput.value.trim();
+
+            if (ACCESS_CODES.includes(enteredCode)) {
+                currentLoginId = enteredCode;
+                localStorage.setItem(KEY_CURRENT_LOGIN, currentLoginId);
+
+                // 1. Esconde a tela de login com Fade Out
+                loginScreen.style.animation = 'fadeOut 0.5s ease-in forwards';
+                loginScreen.style.pointerEvents = 'none'; // Desabilita interações
+
+                setTimeout(() => {
+                    loginScreen.style.display = 'none';
+
+                    // 2. Verifica e mostra o aviso Beta, se for o primeiro acesso
+                    showBetaNotice(enteredCode);
+
+                    // 3. Mostra o HUD principal
+                    loadMainHud();
+                }, 500); // Após o fade out
+            }
+        });
+
+        /**
+         * Exibe o aviso "Esta AI está em fase beta!"
+         * @param {string} loginId O código de acesso usado.
+         */
+        function showBetaNotice(loginId) {
+            const firstAccessKey = KEY_FIRST_ACCESS(loginId);
+            const isFirstAccess = localStorage.getItem(firstAccessKey) === null;
+
+            if (isFirstAccess) {
+                // Marca como não sendo o primeiro acesso
+                localStorage.setItem(firstAccessKey, 'false');
+
+                // Fade In
+                betaNotice.style.animation = 'fadeIn 0.5s ease-out forwards';
+
+                // Fade Out após 3s
+                setTimeout(() => {
+                    betaNotice.style.animation = 'fadeOut 0.5s ease-in forwards';
+                }, 3000);
+
+                // Remove o estilo 'forwards' após o fade out completo para resetar
+                setTimeout(() => {
+                    betaNotice.style.opacity = '0';
+                    betaNotice.style.animation = 'none';
+                }, 3500);
+            }
+        }
+
+        /**
+         * Carrega a tela principal e inicializa os componentes.
+         */
+        function loadMainHud() {
+            mainHud.style.display = 
+            'flex';
+            // Fade In do HUD
+            setTimeout(() => {
+                mainHud.style.opacity = '1';
+            }, 50);
+
+            // Carrega as configurações (dark mode)
+            loadSettings();
+
+            // Carrega as conversas
+            loadChatHistory();
+        }
+
+        // -----------------------------------------------------------------------------------
+        // Lógica da Sidebar e Dark Mode
+
+        /**
+         * Lógica do Toggle da Sidebar
+         */
+        menuToggle.addEventListener('click', () => {
+            sidebar.classList.add('open');
+            sidebarOverlay.style.display = 'block';
+            setTimeout(() => sidebarOverlay.style.opacity = '1', 10);
+        });
+
+        sidebarOverlay.addEventListener('click', closeSidebar);
+
+        function closeSidebar() {
+            sidebar.classList.remove('open');
+            sidebarOverlay.style.opacity = '0';
+            setTimeout(() => sidebarOverlay.style.display = 'none', 400);
+        }
+
+        /**
+         * Lógica do Dark Mode
+         */
+        darkModeCheckbox.addEventListener('change', () => {
+            if (darkModeCheckbox.checked) {
+                document.body.classList.add('dark-mode');
+                localStorage.setItem(KEY_DARK_MODE, 'dark');
+            } else {
+                document.body.classList.remove('dark-mode');
+                localStorage.setItem(KEY_DARK_MODE, 'light');
+            }
+        });
+
+        /**
+         * Carrega as configurações do localStorage.
+         */
+        function loadSettings() {
+            // Dark Mode
+            const savedMode = localStorage.getItem(KEY_DARK_MODE);
+            if (savedMode === 'dark') {
+                document.body.classList.add('dark-mode');
+                darkModeCheckbox.checked = true;
+            } else {
+                document.body.classList.remove('dark-mode');
+                darkModeCheckbox.checked = false;
+            }
+        }
+
+        // -----------------------------------------------------------------------------------
+        // Lógica de Conversas e Salvamento (Simulado)
+
+        /**
+         * Carrega as conversas do login atual.
+         */
+        function loadChatHistory() {
+            loginIdDisplay.textContent = currentLoginId;
+            chatHistoryList.innerHTML = '';
+            
+            // Simula o salvamento: Se não existir, cria uma inicial.
+            let chats = JSON.parse(localStorage.getItem(KEY_CHATS(currentLoginId))) || [];
+            
+            // Se não houver conversas salvas, simula uma ou duas.
+            if (chats.length === 0) {
+                chats = [
+                    { id: Date.now() - 2000, title: "Qual é o futuro da tecnologia AI?", content: "Lorem ipsum dolor..." },
+                    { id: Date.now() - 1000, title: "Novo Projeto - Alberto v2", content: "Chat sobre a estrutura..." }
+                ];
+                localStorage.setItem(KEY_CHATS(currentLoginId), JSON.stringify(chats));
+            }
+
+            // Renderiza a lista
+            chats.forEach(chat => {
+                const item = document.createElement('div');
+                item.className = 'chat-item';
+                item.textContent = chat.title;
+                item.setAttribute('data-chat-id', chat.id);
+                item.addEventListener('click', () => {
+                    // Lógica para carregar a conversa (A ser implementada)
+                    console.log('Carregar conversa:', chat.id, 'Título:', chat.title);
+                    closeSidebar();
+                });
+                chatHistoryList.appendChild(item);
+            });
+        }
+
+        // Ação do botão "Novo Chat"
+        document.getElementById('new-chat-btn').addEventListener('click', () => {
+            // Lógica para iniciar novo chat (A ser implementada)
+            console.log('Iniciando Novo Chat para o login:', currentLoginId);
+            closeSidebar();
+            // Apenas para demonstração: Recarrega o histórico
+            // loadChatHistory();
+        });
+
+        // -----------------------------------------------------------------------------------
+        // Lógica da Área de Mensagem
+
+        /**
+         * Auto-ajusta a altura do textarea.
+         */
+        messageInput.addEventListener('input', () => {
+            messageInput.style.height = 'auto'; // Reseta a altura
+            messageInput.style.height = (messageInput.scrollHeight) + 'px'; // Ajusta para o conteúdo
+            
+            // Habilita/Desabilita botão de enviar
+            sendButton.disabled = messageInput.value.trim() === '';
+        });
+        
+        // Limita a altura máxima
+        messageInput.style.maxHeight = '200px'; 
+        
+        // Ação do botão de enviar (Simulado)
+        sendButton.addEventListener('click', () => {
+            const message = messageInput.value.trim();
+            if (message) {
+                console.log('Mensagem enviada:', message);
+                
+                // Limpa o campo
+                messageInput.value = '';
+                messageInput.style.height = '50px'; // Reseta a altura
+                sendButton.disabled = true; // Desabilita
+                
+                // Lógica de envio (A ser implementada)
+            }
+        });
+
+        // -----------------------------------------------------------------------------------
+        // Inicialização
+
+        /**
+         * Função principal de inicialização.
+         */
+        function init() {
+            if (currentLoginId && ACCESS_CODES.includes(currentLoginId)) {
+                // Se o usuário já está logado e o código é válido, pula para o HUD
+                loginScreen.style.display = 'none';
+                loadMainHud();
+            } else {
+                // Inicia a sequência de login
+                initializeLoginSequence();
+            }
+        }
+
+        // Inicia o site ao carregar a página
+        window.onload = init;
+
+    </script>
+</body>
+</html>
